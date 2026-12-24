@@ -179,10 +179,11 @@ class _ThreadedLoopAdapter:
         """
         cls._stop_events[download_handler_id] = asyncio.Event()
         if not getattr(cls, "_loop", None):
-            policy = asyncio.DefaultEventLoopPolicy()
-            if platform.system() == "Windows":
-                policy = asyncio.WindowsProactorEventLoopPolicy()  # type: ignore[attr-defined]
-            cls._loop = policy.new_event_loop()
+            cls._loop = (
+                asyncio.ProactorEventLoop()
+                if platform.system() == "Windows"
+                else asyncio.new_event_loop()
+            )
 
         if not getattr(cls, "_thread", None):
             cls._thread = threading.Thread(target=cls._loop.run_forever, daemon=True)
